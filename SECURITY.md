@@ -44,6 +44,19 @@ When a deviation is detected (either by the validator or by comparing execution 
 - **TEE Proof-of-Execution (not implemented here):** The repository does not run the backend inside an AWS Nitro Enclave and does not produce enclave attestation. `IntentLogger` and `tee_identity.py` label this as a simulation (`simulated=True`). Do not describe the current system as attested.
 - **AgentVault (simulated):** `backend/core/agent_vault.py` issues virtual cards with spend limits. It is in-memory, not shared across workers, and not connected to a card processor. No API route makes payments through it. Spend state is not durable (audit F-34). Treat it as a simulation until a durable spend ledger and a processor are in place.
 
+## 6. Post-quantum gateway request authentication
+
+The off-chain decision gateway can require both the existing HMAC-SHA256 and a
+[NIST FIPS 204 ML-DSA-65](https://csrc.nist.gov/pubs/fips/204/final) signature
+for each `POST /execute` request. Required mode pins public keys to agent IDs
+and binds requests to one deployment. It rejects missing or invalid signatures
+before making a read-only chain call. See the [gateway setup and
+staged rollout](services/gateway/README.md).
+
+This is a request-authentication layer, not a post-quantum network migration.
+Gateway responses, TLS, Ed25519 intent logs, EIP-712 permits and on-chain
+transaction signing are unchanged. The gateway does not send transactions.
+
 ## Audit status
 
 Findings from the 2026-11 pre-launch review are tracked privately. Claims above were checked against the code at the time of the change. Where a claim could not be verified, the text says so.

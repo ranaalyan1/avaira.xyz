@@ -1,7 +1,7 @@
 /**
  * The Avaira Gateway — HTTP decision service in front of the on-chain gate.
  *
- *   POST /execute   auth (HMAC) → replay guard → circuit breaker → checkGate (eth_call)
+ *   POST /execute   auth (HMAC + ML-DSA-65 if required) → replay guard → breaker → checkGate
  *                   → 200 {decision} | 401 | 403 | 409 | 423 | 503
  *   GET  /health    liveness + breaker population
  *   GET  /breaker/:agentId   breaker state for an agent (operator tooling)
@@ -15,14 +15,17 @@
 import { createHash } from "node:crypto";
 import {
   agentKey,
-  bodyHash,
-  canonical,
+  executeTranscript,
+  isExecuteRequest,
+  type ExecuteTranscript,
   verifySignature,
   NonceRegistry,
   DRIFT_MS,
 } from "./auth.js";
 import { BreakerRegistry, DEFAULT_CONFIG, type BreakerConfig } from "./breaker.js";
 import { reasonName, type GateClient, type GateDecision } from "./gate.js";
+import type { GatewayPostQuantumPolicy } from "./post_quantum.js";
+export type { ExecuteRequest } from "./auth.js";
 
 export interface GatewayOptions {
   seed: string;
@@ -30,16 +33,7 @@ export interface GatewayOptions {
   gate: GateClient;
   breakerCfg?: BreakerConfig;
   now?: () => number;
-}
-
-export interface ExecuteRequest {
-  agentId: string;
-  intentHash: string;
-  envelopeHash: string;
-  nonce: string;
-  timestamp: number;
-  /** opaque action payload; hashed, never interpreted by the gateway */
-  action?: unknown;
+  postQuantum?: GatewayPostQuantumPolicy;
 }
 
 export type GatewayResponse =
@@ -58,10 +52,12 @@ export class Gateway {
   private readonly nonces = new NonceRegistry(DRIFT_MS);
   private readonly breakers: BreakerRegistry;
   private readonly now: () => number;
+  private readonly postQuantum?: GatewayPostQuantumPolicy;
 
   constructor(private readonly opts: GatewayOptions) {
     this.breakers = new BreakerRegistry(opts.breakerCfg ?? DEFAULT_CONFIG);
     this.now = opts.now ?? (() => Date.now());
+    this.postQuantum = opts.postQuantum;
   }
 
   /** Route table, small enough to dispatch by hand. */
@@ -70,14 +66,17 @@ export class Gateway {
     path: string,
     headers: {
       signature?: string;
+      "x-pq-signature"?: string;
       "x-admin-signature"?: string;
       "x-admin-timestamp"?: string;
       "x-admin-nonce"?: string;
     },
-    body: ExecuteRequest,
+    body: unknown,
   ): Promise<GatewayResponse> {
     if (method === "GET" && path === "/health") return Promise.resolve(this.health());
-    if (method === "POST" && path === "/execute") return this.execute(headers.signature ?? "", body);
+    if (method === "POST" && path === "/execute") {
+      return this.execute(headers.signature ?? "", body, headers["x-pq-signature"] ?? "");
+    }
     if (method === "GET" && path.startsWith("/breaker/"))
       return Promise.resolve(this.breakerState(path.slice("/breaker/".length)));
     if (method === "POST" && path.endsWith("/reset") && path.startsWith("/breaker/"))
@@ -90,27 +89,29 @@ export class Gateway {
     return Promise.resolve({ status: 404, body: { error: "not found" } } as GatewayResponse);
   }
 
-  async execute(signature: string, req: ExecuteRequest): Promise<GatewayResponse> {
+  async execute(signature: string, req: unknown, pqSignature = ""): Promise<GatewayResponse> {
+    if (!isExecuteRequest(req)) return { status: 400, body: { error: "invalid execute request" } };
     const t = this.now();
     // 1. Time window — reject stale requests before touching the nonce registry.
-    if (Math.abs(t - Number(req.timestamp)) > DRIFT_MS) {
+    if (Math.abs(t - req.timestamp) > DRIFT_MS) {
       return { status: 401, body: { error: "timestamp outside drift window" } };
     }
     // 2. HMAC over exactly the fields that authorize the action.
     const key = agentKey(this.opts.seed, req.agentId);
-    const canon = canonical({
-      agentId: req.agentId,
-      intentHash: req.intentHash,
-      envelopeHash: req.envelopeHash,
-      nonce: req.nonce,
-      timestamp: Number(req.timestamp),
-      bodyHash: bodyHash(JSON.stringify(req.action ?? {})),
-    });
-    if (!verifySignature(key, canon, signature)) {
+    let transcript: ExecuteTranscript;
+    try {
+      transcript = executeTranscript(req);
+    } catch {
+      return { status: 400, body: { error: "invalid action payload" } };
+    }
+    if (!verifySignature(key, transcript.canonical, signature)) {
       return { status: 401, body: { error: "bad signature" } };
     }
+    if (this.postQuantum && !this.postQuantum.verify(req.agentId, transcript, pqSignature)) {
+      return { status: 401, body: { error: "bad post-quantum signature" } };
+    }
     // 3. Single-use nonce: a captured request dies on its second trip.
-    if (!this.nonces.consume(req.agentId, req.nonce, Number(req.timestamp), t)) {
+    if (!this.nonces.consume(req.agentId, req.nonce, req.timestamp, t)) {
       return { status: 409, body: { error: "nonce replayed or expired" } };
     }
     // 4. Circuit breaker: an agent in OPEN never reaches the RPC.
@@ -129,10 +130,10 @@ export class Gateway {
         req.intentHash as `0x${string}`,
         req.envelopeHash as `0x${string}`,
       );
-    } catch (err) {
+    } catch {
       // RPC failure: record nothing, fail closed. The breaker counts *denials*,
       // not infrastructure errors — an outage must not ground the fleet.
-      return { status: 503, body: { error: `gate unreachable: ${String(err)}` } };
+      return { status: 503, body: { error: "gate unreachable" } };
     }
     // 6. Record the decision in the breaker and answer.
     const state = breaker.record(decision.allowed, t);
@@ -153,7 +154,7 @@ export class Gateway {
       status: 200,
       body: {
         decision: "ALLOWED",
-        reason: `vault=${this.opts.gate.vaultAddress()}`,
+        reason: `vault=${this.opts.gate.vaultAddress()}; execute_auth=${this.postQuantum ? "hmac+ml-dsa-65" : "hmac"}`,
         score: 0,
         latencyMs: 0,
         breaker: "ok",

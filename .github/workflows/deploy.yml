@@ -37,9 +37,11 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install pytest "mongomock-motor==0.0.36"
+          pip install pytest pytest-asyncio "mongomock-motor==0.0.36"
 
       - name: Run backend tests
+        env:
+          AVAIRA_DATA_DIR: ${{ runner.temp }}/avaira-backend-tests
         run: |
           python -m pytest ../tests/test_backend_units.py ../tests/test_audit_security.py \
                  ../tests/test_security_remediation.py ../tests/test_db_regressions.py -q --tb=short

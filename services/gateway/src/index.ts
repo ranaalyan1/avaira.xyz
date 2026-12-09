@@ -10,17 +10,20 @@
  *   GATEWAY_RPC_URL       defaults to the public Robinhood testnet RPC
  *   GATEWAY_MANIFEST      path to deployments/{chainId}.json (default: testnet)
  *   GATEWAY_PORT          listen port (default 8787)
+ *   GATEWAY_PQ_MODE       off (default) or required; see README for key pinning
  */
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { pathToFileURL } from "node:url";
 import { RobinhoodGateClient, vaultFromManifest, reasonName } from "./gate.js";
-import { Gateway, type ExecuteRequest } from "./server.js";
+import { Gateway } from "./server.js";
+import { loadGatewayPostQuantumPolicy } from "./post_quantum.js";
 
 const DEFAULT_MANIFEST = "../../contracts/deployments/46630.json";
 const MAX_BODY_BYTES = 64 * 1024;
 
-function first(v: string | string[] | undefined): string | undefined {
-  return Array.isArray(v) ? v[0] : v;
+function singleHeader(occurrences: string[] | undefined): string | undefined {
+  return occurrences?.length === 1 ? occurrences[0] : undefined;
 }
 
 function loadManifest(path: string): { chainId: number; intentVault: string } {
@@ -42,8 +45,7 @@ function requireEnv(name: string): string {
 
 export function main(): void {
   const mode = process.argv[2] ?? "serve";
-  const seed = requireEnv("GATEWAY_SEED");
-  const adminSeed = requireEnv("GATEWAY_ADMIN_SEED");
+  const postQuantum = mode === "eval" ? undefined : loadGatewayPostQuantumPolicy(process.env);
   const rpcUrl = process.env.GATEWAY_RPC_URL ?? "https://rpc.testnet.chain.robinhood.com";
   const manifestPath = process.env.GATEWAY_MANIFEST ?? DEFAULT_MANIFEST;
   const manifest = loadManifest(manifestPath);
@@ -52,8 +54,6 @@ export function main(): void {
     chainId: manifest.chainId,
     vault: vaultFromManifest(manifest),
   });
-
-  const gateway = new Gateway({ seed, adminSeed, gate });
 
   if (mode === "eval") {
     // eval is an operator tool that runs on the operator's own machine: it calls the
@@ -75,8 +75,17 @@ export function main(): void {
     return;
   }
 
+  const seed = requireEnv("GATEWAY_SEED");
+  const adminSeed = requireEnv("GATEWAY_ADMIN_SEED");
+  const gateway = new Gateway({ seed, adminSeed, gate, postQuantum });
   const port = Number(process.env.GATEWAY_PORT ?? 8787);
-  const server = createServer((req, res) => {
+  createGatewayHttpServer(gateway).listen(port, () => {
+    console.log(`avaira gateway — vault ${gate.vaultAddress()} — listening on :${port}`);
+  });
+}
+
+export function createGatewayHttpServer(gateway: Gateway): ReturnType<typeof createServer> {
+  return createServer((req, res) => {
     if (req.method !== "GET" && req.method !== "POST") {
       req.resume();
       res.writeHead(405, { allow: "GET, POST", "content-type": "application/json" });
@@ -102,7 +111,7 @@ export function main(): void {
     });
     req.on("end", () => {
       if (rejected) return;
-      let body: ExecuteRequest;
+      let body: unknown;
       try {
         body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString()) : {};
       } catch {
@@ -114,22 +123,28 @@ export function main(): void {
           req.method === "GET" ? "GET" : "POST",
           req.url ?? "/",
           {
-            signature: first(req.headers["x-avaira-signature"]),
-            "x-admin-signature": first(req.headers["x-avaira-admin-signature"]),
-            "x-admin-timestamp": first(req.headers["x-avaira-admin-timestamp"]),
-            "x-admin-nonce": first(req.headers["x-avaira-admin-nonce"]),
+            signature: singleHeader(req.headersDistinct["x-avaira-signature"]),
+            "x-pq-signature": singleHeader(req.headersDistinct["x-avaira-pq-signature"]),
+            "x-admin-signature": singleHeader(req.headersDistinct["x-avaira-admin-signature"]),
+            "x-admin-timestamp": singleHeader(req.headersDistinct["x-avaira-admin-timestamp"]),
+            "x-admin-nonce": singleHeader(req.headersDistinct["x-avaira-admin-nonce"]),
           },
           body,
         )
         .then((out) => {
           res.writeHead(out.status, { "content-type": "application/json" });
           res.end(JSON.stringify(out.body));
+        })
+        .catch(() => {
+          if (!res.headersSent) {
+            res.writeHead(500, { "content-type": "application/json" });
+            res.end(JSON.stringify({ error: "gateway request failed" }));
+          } else {
+            res.destroy();
+          }
         });
     });
   });
-  server.listen(port, () => {
-    console.log(`avaira gateway — vault ${gate.vaultAddress()} — listening on :${port}`);
-  });
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

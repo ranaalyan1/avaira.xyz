@@ -35,6 +35,11 @@ FUZZ_SEQUENCES ?= 500
 FUZZ_DEPTH ?= 12
 FUZZ_JOBS ?= 2
 REPORTS := verification/reports
+# Export unexpanded input as data; never interpolate dispatch parameters into a shell command.
+export AVAIRA_MATRIX_SEEDS := $(value SEEDS)
+export AVAIRA_MATRIX_SEQUENCES := $(value FUZZ_SEQUENCES)
+export AVAIRA_MATRIX_DEPTH := $(value FUZZ_DEPTH)
+export AVAIRA_MATRIX_JOBS := $(value FUZZ_JOBS)
 
 .PHONY: help install install-verification test test-contracts test-sdk test-scorer test-python \
         setup setup-dev setup-full setup-check quickstart console gateway demo-os \
@@ -152,12 +157,34 @@ redteam: compile
 # Deterministic campaign matrix, one shard per seed. Reports are merged only if every shard ran the
 # same bytecode — `aggregate_campaigns.py` refuses otherwise.
 fuzz: compile
-	@mkdir -p $(REPORTS)
-	@printf '%s\n' $(SEEDS) | xargs -P $(FUZZ_JOBS) -I{} $(PY) tools/avaira_evm/campaign.py \
-		--seed {} --sequences $(FUZZ_SEQUENCES) --depth $(FUZZ_DEPTH) --explain-reverts \
-		--out $(REPORTS)/campaign-shard-{}.json --quiet
-	$(PY) tools/aggregate_campaigns.py $(REPORTS)/campaign-shard-*.json \
-		--out $(REPORTS)/campaign.json --title "campaign matrix"
+	@set -euo pipefail; \
+	  if [[ "$$AVAIRA_MATRIX_SEEDS" == *$$'\n'* ]]; then \
+	    echo "SEEDS must be a space-separated list" >&2; exit 2; \
+	  fi; \
+	  if ! [[ "$$AVAIRA_MATRIX_SEEDS" =~ [^[:space:]] ]]; then \
+	    echo "SEEDS must not be empty" >&2; exit 2; \
+	  fi; \
+	  read -r -a seeds <<<"$$AVAIRA_MATRIX_SEEDS"; \
+	  for parameter in "$$AVAIRA_MATRIX_SEQUENCES" "$$AVAIRA_MATRIX_DEPTH" "$$AVAIRA_MATRIX_JOBS"; do \
+	    if ! [[ "$$parameter" =~ ^[1-9][0-9]*$$ ]]; then \
+	      echo "FUZZ_SEQUENCES, FUZZ_DEPTH and FUZZ_JOBS must be positive integers" >&2; exit 2; \
+	    fi; \
+	  done; \
+	  shards=(); seen=" "; \
+	  for seed in "$${seeds[@]}"; do \
+	    if ! [[ "$$seed" =~ ^(0|[1-9][0-9]*)$$ ]]; then \
+	      echo "Each seed must be a non-negative integer without leading zeroes" >&2; exit 2; \
+	    fi; \
+	    if [[ "$$seen" == *" $$seed "* ]]; then echo "Duplicate seed: $$seed" >&2; exit 2; fi; \
+	    seen+="$$seed "; \
+	    shards+=("$(REPORTS)/campaign-shard-$$seed.json"); \
+	  done; \
+	  mkdir -p "$(REPORTS)"; \
+	  printf '%s\n' "$${seeds[@]}" | xargs -P "$$AVAIRA_MATRIX_JOBS" -I{} $(PY) tools/avaira_evm/campaign.py \
+	    --seed {} --sequences "$$AVAIRA_MATRIX_SEQUENCES" --depth "$$AVAIRA_MATRIX_DEPTH" --explain-reverts \
+	    --out "$(REPORTS)/campaign-shard-{}.json" --quiet; \
+	  $(PY) tools/aggregate_campaigns.py "$${shards[@]}" \
+	    --out "$(REPORTS)/campaign.json" --title "campaign matrix"
 
 # One seed, one minute: the pre-commit sanity run.
 fuzz-quick: compile

@@ -21,6 +21,8 @@ from avaira_os.schemas import Bound, Envelope, Verdict
 
 AGENT_STAKE = 100.0
 CONTRACT = "0x5eb3E0eE3bE9E0964b0F1Eaa3Cd2bE74ba3746C2"
+# Fixture only: demos run on an isolated local ledger, never on the runtime trust root.
+_DEMO_SECRET = "avaira-offline-proof-fixture-v1"
 
 
 def _make_os() -> AgentOS:
@@ -34,7 +36,7 @@ def _make_os() -> AgentOS:
         },
     )
     stake = LocalLedgerSlashing(initial_stakes={"avaira-agent-01": AGENT_STAKE})
-    return AgentOS(envelope=envelope, stake=stake)
+    return AgentOS(envelope=envelope, stake=stake, secret=_DEMO_SECRET)
 
 
 def _banner(title: str) -> str:

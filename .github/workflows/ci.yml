@@ -100,6 +100,28 @@ jobs:
           diff /tmp/demos_1.txt /tmp/demos_2.txt
           tail -7 /tmp/demos_1.txt
 
+  node-services:
+    name: Gateway and scorer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            sdk/typescript/package-lock.json
+            services/gateway/package-lock.json
+            services/scorer/package-lock.json
+      # The gateway's local SDK dependency resolves to the built dist/ exports.
+      - run: npm ci --prefix sdk/typescript
+      - run: npm run --prefix sdk/typescript build
+      - run: npm ci --prefix services/gateway
+      - run: npm run --prefix services/gateway typecheck
+      - run: npm run --prefix services/gateway test
+      - run: npm ci --prefix services/scorer
+      - run: make test-scorer
+
   frontend:
     name: Frontend
     runs-on: ubuntu-latest

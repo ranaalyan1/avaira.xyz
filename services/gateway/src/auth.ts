@@ -18,6 +18,48 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const DRIFT_MS = 5 * 60 * 1000;
 
+const EXECUTION_AGENT_ID = /^(0|[1-9][0-9]{0,77})$/;
+const HASH_32 = /^0x[0-9a-fA-F]{64}$/;
+const EXECUTION_NONCE = /^[A-Za-z0-9_.:-]{1,128}$/;
+const MAX_AGENT_ID = (1n << 256n) - 1n;
+
+export interface ExecuteRequest {
+  agentId: string;
+  intentHash: string;
+  envelopeHash: string;
+  nonce: string;
+  timestamp: number;
+  /** Opaque JSON action payload; hashed, never interpreted by the gateway. */
+  action?: unknown;
+}
+
+/** One decimal representation per token ID; validate before converting to BigInt. */
+export function isExecutionAgentId(value: unknown): value is string {
+  return typeof value === "string" && EXECUTION_AGENT_ID.test(value) && BigInt(value) <= MAX_AGENT_ID;
+}
+
+export function isExecuteRequest(input: unknown): input is ExecuteRequest {
+  if (input === null || typeof input !== "object" || Array.isArray(input)) return false;
+  const req = input as Partial<ExecuteRequest>;
+  return isExecutionAgentId(req.agentId)
+    && typeof req.intentHash === "string" && HASH_32.test(req.intentHash)
+    && typeof req.envelopeHash === "string" && HASH_32.test(req.envelopeHash)
+    && typeof req.nonce === "string" && EXECUTION_NONCE.test(req.nonce)
+    && typeof req.timestamp === "number" && Number.isSafeInteger(req.timestamp) && req.timestamp >= 0;
+}
+
+export interface ExecuteTranscript {
+  canonical: string;
+  actionJson: string;
+}
+
+/** Preserve the HMAC wire bytes and share the same action serialization with ML-DSA. */
+export function executeTranscript(req: ExecuteRequest): ExecuteTranscript {
+  const actionJson = JSON.stringify(req.action ?? {});
+  if (typeof actionJson !== "string") throw new Error("Action must be JSON-serializable");
+  return { canonical: canonical({ ...req, bodyHash: bodyHash(actionJson) }), actionJson };
+}
+
 /** Canonical string that both sides sign. Order is fixed; adding a field is a wire break. */
 export function canonical(params: {
   agentId: string;
@@ -42,7 +84,7 @@ export function agentKey(seed: string, agentId: string): Buffer {
   return createHmac("sha256", seed).update(`agent:${agentId}`).digest();
 }
 
-/** hex(sha256(body)) — binds the opaque action payload to the signature without parsing it. */
+/** Domain-separated HMAC-SHA256 of the serialized action; preserves the existing wire format. */
 export function bodyHash(body: string): string {
   return createHmac("sha256", "body-hash-domain").update(body).digest("hex");
 }
@@ -56,13 +98,9 @@ export function verifySignature(
   canonicalString: string,
   presented: string,
 ): boolean {
+  if (!/^[a-f0-9]{64}$/i.test(presented)) return false;
   const expected = Buffer.from(sign(key, canonicalString), "hex");
-  let got: Buffer;
-  try {
-    got = Buffer.from(presented, "hex");
-  } catch {
-    return false;
-  }
+  const got = Buffer.from(presented, "hex");
   if (expected.length !== got.length) return false;
   return timingSafeEqual(expected, got);
 }
@@ -78,17 +116,19 @@ export class NonceRegistry {
 
   /** true = fresh and inside the window; false = replayed or expired. */
   consume(agentId: string, nonce: string, timestamp: number, now: number): boolean {
-    if (Math.abs(now - timestamp) > this.ttlMs) return false;
+    if (!Number.isSafeInteger(timestamp) || Math.abs(now - timestamp) > this.ttlMs) return false;
     this.sweep(now);
-    const key = `${agentId}:${nonce}`;
+    const key = JSON.stringify([agentId, nonce]);
     if (this.seen.has(key)) return false;
-    this.seen.set(key, now);
+    // A timestamp up to ttlMs in the future is accepted, so hold the nonce until that
+    // signed request is outside its entire acceptance window, not ttlMs from first use.
+    this.seen.set(key, timestamp + this.ttlMs);
     return true;
   }
 
   private sweep(now: number): void {
-    for (const [k, at] of this.seen) {
-      if (now - at > this.ttlMs) this.seen.delete(k);
+    for (const [k, expires] of this.seen) {
+      if (now > expires) this.seen.delete(k);
     }
   }
 

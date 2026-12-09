@@ -66,17 +66,16 @@ const attested = (n: number, deviated = 0) =>
 
 /* ── grades ───────────────────────────────────────────────────────────────── */
 
-test("grade bands cover the full 0–100 range and are monotonic", () => {
+test("grade boundaries match the on-chain bands, including fractional scores", () => {
   assert.equal(gradeForScore(100), "A+");
-  assert.equal(gradeForScore(95), "A+");
-  assert.equal(gradeForScore(94.99), "A");
-  assert.equal(gradeForScore(85), "A-");
-  assert.equal(gradeForScore(84.99), "B+");
-  assert.equal(gradeForScore(70), "B-");
+  assert.equal(gradeForScore(90), "A+");
+  assert.equal(gradeForScore(89.99), "A");
+  assert.equal(gradeForScore(80), "A");
+  assert.equal(gradeForScore(79.99), "B");
+  assert.equal(gradeForScore(70), "B");
+  assert.equal(gradeForScore(69.99), "C");
   assert.equal(gradeForScore(60), "C");
-  assert.equal(gradeForScore(59.99), "C-");
-  assert.equal(gradeForScore(55), "C-");
-  assert.equal(gradeForScore(54.99), "D");
+  assert.equal(gradeForScore(59.99), "D");
   assert.equal(gradeForScore(0), "D");
 });
 
@@ -157,7 +156,22 @@ test("stake below the protocol minimum caps the score, and staking more never gr
   assert.ok(underStaked.caps.some((c) => c.rule === "stake-below-minimum"));
   assert.ok(underStaked.score <= 59, "under-staked agents are gated out");
   assert.ok(underStaked.score >= 0);
-  assert.equal(underStaked.grade, "C-");
+  assert.equal(underStaked.grade, "D");
+});
+
+test("the displayed score and grade agree at a rounding boundary", () => {
+  const sample = inputs({
+    intentsCommitted: 40,
+    outcomesAttested: 40,
+    attestedIntents: attested(40),
+    volumeUsd: "1000000000000",
+    appealCases: 4,
+    appealWins: 4,
+  });
+  const clean = computeScore(sample, NOW);
+  const nearBoundary = computeScore(sample, NOW, clean.subtotal - 89.996);
+  assert.equal(nearBoundary.score, 90);
+  assert.equal(nearBoundary.grade, "A+");
 });
 
 test("a banned agent scores 0 and no amount of history lifts the cap", () => {

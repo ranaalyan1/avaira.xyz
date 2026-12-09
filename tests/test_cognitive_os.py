@@ -400,3 +400,14 @@ class TestAgentOSLoop:
         assert ledger.verify_chain()
         ledger._events[1] = ledger.events[1].model_copy(update={"payload": {"plan_hash": "evil"}})
         assert ledger.verify_chain() is False
+
+
+def test_offline_proofs_do_not_load_a_runtime_secret(monkeypatch, tmp_path, capsys):
+    from avaira_os import demos
+
+    # An invalid configured runtime secret would abort if the fixture read it.
+    monkeypatch.setenv("AVAIRA_OS_SECRET", "invalid")
+    monkeypatch.setenv("AVAIRA_DATA_DIR", str(tmp_path))
+    assert demos.main() == 0
+    assert "all proof artifacts: PASS" in capsys.readouterr().out
+    assert not (tmp_path / "os_secret").exists()

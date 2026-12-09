@@ -109,7 +109,7 @@ const PAGES = [
     element: <ScorePage />,
     testids: ["score-weights", "score-ladder", "penalty-ladder", "revenue-section"],
     ids: ["revenue", "penalty"],
-    copy: ["orion-11 87.4", "85 / 10 / 5", "150% collateral terms"],
+    copy: ["orion-11 87.4", "85 / 10 / 5", "150% collateral for eligible active agents"],
     art: [],
   },
   {
@@ -243,6 +243,10 @@ describe("marketing site", () => {
 
     const score = render(<ScorePage />);
     has(score, "orion-11 87.4");
+    has(score, 'class="imm-band imm-band-on">A</div>');
+    has(score, "110% collateral for eligible active agents");
+    has(score, "125% collateral for eligible active agents");
+    has(score, "150% collateral for eligible active agents; below the default execution score floor");
   });
 });
 

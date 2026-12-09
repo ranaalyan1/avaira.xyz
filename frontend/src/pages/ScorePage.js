@@ -2,14 +2,12 @@ import { useReveal } from "@/lib/motion";
 import { Link } from "react-router-dom";
 import { ImmersiveNav, ImmersiveFoot, usePageTitle } from "@/pages/immersive/shell";
 
-/* The scoring page, in the immersive language. The weights, the bands and the
- * penalty machine are read from backend/core/reputation.py and IAvaira.sol, and
- * the fee streams are the four the contracts settle — stated as mechanism, with
- * no prices and no projections anywhere on the page. */
+/* Score components and bands mirror services/scorer/src/formula.ts and
+ * AvairaReputationRegistry; credit tiers mirror AvairaCreditMarket. */
 
 const WEIGHTS = [
   ["success rate", "0.30", "share of settled missions that completed inside their envelope"],
-  ["intent alignment", "0.20", "how closely executed values tracked the committed envelope"],
+  ["consistency", "0.20", "stability of the success rate across time windows"],
   ["slash history", "0.20", "weight of past slashes, decayed over time"],
   ["economic volume", "0.15", "value settled through the gate, not value attempted"],
   ["time on network", "0.10", "age of the identity, from registration"],
@@ -17,11 +15,11 @@ const WEIGHTS = [
 ];
 
 const LADDER = [
-  ["A+", "90 and above", "150% collateral terms, credit market open"],
-  ["A", "80 to 89", "110% collateral terms, credit market open"],
-  ["B", "70 to 79", "standard terms, expanded envelopes available"],
-  ["C", "60 to 69", "restricted envelopes, no new credit"],
-  ["D", "below 60", "credit market closed until the score recovers"],
+  ["A+", "90 and above", "110% collateral for eligible active agents"],
+  ["A", "80 to 89", "110% collateral for eligible active agents"],
+  ["B", "70 to 79", "125% collateral for eligible active agents"],
+  ["C", "60 to 69", "125% collateral for eligible active agents"],
+  ["D", "below 60", "150% collateral for eligible active agents; below the default execution score floor"],
 ];
 
 const STREAMS = [
@@ -122,10 +120,11 @@ export default function ScorePage() {
 
           <div data-reveal>
             <div className="imm-bandtrack" role="img" aria-label="Score bands: D below 60, C 60 to 69, B 70 to 79, A 80 to 89, A+ 90 and above. Sample agent orion-11 sits at 87.4">
-              <div className="imm-band">D</div>
-              <div className="imm-band">C</div>
-              <div className="imm-band">B</div>
-              <div className="imm-band imm-band-on">A+</div>
+              {[...LADDER].reverse().map(([grade]) => (
+                <div className={grade === "A" ? "imm-band imm-band-on" : "imm-band"} key={grade}>
+                  {grade}
+                </div>
+              ))}
             </div>
             <div className="imm-bandnote">
               <span>0</span>
@@ -138,11 +137,14 @@ export default function ScorePage() {
             {LADDER.map(([grade, range, terms]) => (
               <div className="imm-layer" key={grade} data-reveal>
                 <span className="imm-layer-no">{grade}</span>
-                <span className={grade === "A+" ? "imm-layer-on" : undefined}>{range}</span>
+                <span className={grade === "A" ? "imm-layer-on" : undefined}>{range}</span>
                 <span>{terms}</span>
               </div>
             ))}
           </div>
+          <p className="imm-body" style={{ marginTop: "1.2rem", maxWidth: "62ch" }} data-reveal>
+            Borrowing requires active status, available liquidity and sufficient collateral. The execution gate checks its own eligibility rules.
+          </p>
         </section>
 
         {/* ── penalties ─────────────────────────────────────────── */}

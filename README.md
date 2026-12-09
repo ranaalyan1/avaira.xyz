@@ -252,14 +252,17 @@ Implemented in [`services/scorer/src/formula.ts`](services/scorer/src/formula.ts
 
 **Stake buys entry into the system, never points.** Instead of letting wealthy agents buy a high score with collateral, Avaira enforces strict protocol caps:
 
-| Agent State / Condition | Score Cap | Gate Status (`minScore = 60`) | Credit Market Collateral Ratio |
-| :--- | :-: | :-: | :-: |
-| **Grade A+ / A / A-** (`Score 85–100`) | Uncapped | ✅ **Allowed** | **110%** Collateral |
-| **Grade B+ / B / B-** (`Score 70–84`) | Uncapped | ✅ **Allowed** | **125%** Collateral |
-| **Grade C+ / C** (`Score 60–69`) | Uncapped | ✅ **Allowed (Floor)** | **150%** Collateral |
-| **Under-Staked or Deviation Upheld (<24h)** | **≤ 59 (C-)** | 🛑 **Blocked** | 🔒 Borrowing Frozen |
-| **Suspended Agent** | **≤ 55 (C-)** | 🛑 **Blocked** | 🔒 Borrowing Frozen + Liquidatable |
-| **Banned Agent** | **0 (D)** | 🛑 **Permanently Blocked** | ⚡ Immediate Liquidation |
+| Agent State / Condition | Score Cap | Default execution gate (`minScore = 60`) | Credit Market Collateral Ratio |
+| :--- | :-: | :--- | :--- |
+| **Grade A+ / A** (`Score 80–100`; A+ starts at 90) | Uncapped | Score floor met | **110%** for eligible active agents |
+| **Grade B / C** (`Score 60–79`; B starts at 70) | Uncapped | Score floor met | **125%** for eligible active agents |
+| **Grade D** (`Score 0–59`) | Depends on agent state | Below the score floor | **150%** for eligible active agents |
+| **Under-staked** | **≤ 59 (D)** | Blocked | New borrowing blocked |
+| **Deviation Upheld (<24h)** | **≤ 59 (D)** | Below the score floor | Agent status still determines borrowing eligibility |
+| **Suspended Agent** | **≤ 55 (D)** | Blocked | New borrowing blocked |
+| **Banned Agent** | **0 (D)** | Permanently blocked | New borrowing blocked |
+
+Credit and execution have separate checks. Borrowing requires active status, liquidity and enough collateral. Clearing the execution score floor does not by itself authorize an action.
 
 ---
 

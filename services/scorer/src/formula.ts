@@ -275,14 +275,15 @@ export function computeScore(inputs: ScoreInputs, nowSeconds: number, penalty = 
   const caps = computeCaps(inputs, nowSeconds);
   for (const cap of caps) score = Math.min(score, cap.cap);
 
-  score = Math.max(0, Math.min(100, score));
+  // Grade the same two-decimal value returned in the breakdown.
+  score = Math.round(Math.max(0, Math.min(100, score)) * 100) / 100;
 
   return {
     components,
     subtotal,
     caps,
     penalty: boundedPenalty,
-    score: Math.round(score * 100) / 100,
+    score,
     grade: gradeForScore(score),
   };
 }

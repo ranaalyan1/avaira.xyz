@@ -147,8 +147,23 @@ detect_python() {
   return 1
 }
 
-# Prefer an existing venv (instant), then a system python that already has
-# pydantic (also instant), and only then pay for creating a venv.
+core_deps_present() {
+  "$1" - >/dev/null 2>&1 <<'PYDEPS'
+from importlib.metadata import version
+from eth_utils import keccak
+from pydantic import TypeAdapter
+
+minimums = {"pydantic": (2,), "pytest": (8,), "eth-utils": (2, 3)}
+for package, minimum in minimums.items():
+    parts = tuple(int(part) for part in version(package).split(".")[:len(minimum)])
+    if parts < minimum:
+        raise SystemExit(1)
+keccak(b"avaira setup dependency probe")
+PYDEPS
+}
+
+# Reuse a ready environment for read-only verification. All package installation
+# must use the project venv, including the editable SDK install in dev/full mode.
 resolve_python() {
   if [ -x "$REPO_ROOT/.venv/bin/python" ]; then
     PY_BIN="$REPO_ROOT/.venv/bin/python"
@@ -163,18 +178,17 @@ resolve_python() {
     return 1
   }
 
-  if "$BASE_PY" -c 'import pydantic' >/dev/null 2>&1; then
+  if { [ "$MODE" = fast ] || [ "$OFFLINE" = 1 ]; } && core_deps_present "$BASE_PY"; then
     PY_BIN="$BASE_PY"
-    PY_DESC="system python with pydantic ($("$PY_BIN" -V 2>&1))"
+    PY_DESC="system python with core dependencies ($("$PY_BIN" -V 2>&1))"
     return 0
   fi
 
   step "Creating a local virtualenv (.venv)"
   if ! run "python -m venv" "$BASE_PY" -m venv "$REPO_ROOT/.venv"; then
-    warn "Could not create a venv (missing python3-venv / ensurepip?)."
-    note "Falling back to the system interpreter."
-    PY_BIN="$BASE_PY"; PY_DESC="system python ($("$PY_BIN" -V 2>&1))"
-    return 0
+    bad "Could not create a local venv. Install python3-venv or use a Python with ensurepip."
+    note "No packages were installed to the system interpreter."
+    return 1
   fi
   PY_BIN="$REPO_ROOT/.venv/bin/python"
   PY_DESC=".venv ($($PY_BIN -V 2>&1))"
@@ -183,7 +197,7 @@ resolve_python() {
 
 install_python_deps() {  # install_python_deps <task-label> <packages...>
   local label="$1"; shift
-  if "$PY_BIN" -c 'import pydantic, pytest, eth_utils' >/dev/null 2>&1; then
+  if core_deps_present "$PY_BIN"; then
     ok "$label already installed — skipping download"
     return 0
   fi
@@ -201,7 +215,7 @@ install_python_deps() {  # install_python_deps <task-label> <packages...>
 # ── checks ────────────────────────────────────────────────────────────────────
 check_core() {
   step "Core — Cognitive OS v5.0 (offline, deterministic)"
-  resolve_python || { record "python" "fail" "no python >= 3.10"; return 1; }
+  resolve_python || { record "python" "fail" "no usable Python environment"; return 1; }
   record "python" "ok" "$PY_DESC"
 
   if install_python_deps "core deps (pydantic, pytest, eth-utils)" \

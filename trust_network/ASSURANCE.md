@@ -48,3 +48,7 @@ Command: python -m trust_network.assurance_lab --repetitions 15 --output results
 An always-complete agent report or merchant-acceptance-only shortcut would be inappropriate in 270 of these deliberately selected cases. This is a diagnostic weak baseline, NOT an observed LLM failure rate or a fair comparison to production systems. Conventional reconciliation and Avaira tied when supplied the same facts. The additional claimed capability is outside verification without access to all source databases; measurable integration or labor savings are unproven. No funded transactions, external delivery, or live customers.
 
 The suite covers amount/currency, SKU/quantity, order disappearance, duplicate debit, reversal, pending/unpaid/unreceived, missing/invalid/stale/cross-challenge evidence, role substitution and conflicting authentic observations. Source DBs are local and the challenge window is synthetic. Do not extrapolate to real-world incident rates. Next work should add a reviewed real read-only adapter against a consented test account, a stronger independent benchmark, and test the time to give a counterparty defensible evidence relative to ordinary authenticated API reads.
+
+## Independent research benchmark follow-up
+
+See [EnterpriseSim public development checkpoint](research/ENTERPRISESIM.md). Fifteen externally generated synthetic PostgreSQL episodes were audited through separate read-only source roles, matching the upstream scorecard and conventional direct reads. No market validation or live financial action.

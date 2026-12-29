@@ -1,9 +1,12 @@
 # Avaira
 
-> Real-time accountability, a deterministic cognitive OS, and pre-execution
-> execution control for autonomous AI agents on Robinhood + ERC-8004. Proof-of-Intent,
-> a free `checkGate` circuit breaker, stake-backed reputation, and a 0–100 Avaira
-> Score — enforced before an agent acts instead of audited afterwards.
+> Independent trust infrastructure for autonomous AI: signed delegated authority,
+> agent requests and merchant receipts. The new chainless procurement reference
+> demonstration uses atomic local orders and independent signature verification.
+> The existing execution-control modules remain available. Neither is a live payment network.
+
+- [Trust Network reference protocol](https://github.com/ranaalyan1/avaira.xyz/tree/main/trust_network)
+- [Browser evidence explorer](https://avaira-pi.vercel.app/trust.html) (deployment follows merge; demo fixture only).
 
 ## Setup (start here)
 

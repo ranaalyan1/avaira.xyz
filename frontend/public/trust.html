@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141611">
+<title>Avaira / Trust Network — independent authority, verifiable receipts</title>
+<meta name="description" content="Verify signed authority and receipts across company boundaries, independent of the model. Explore the working local procurement demonstration.">
+<link rel="stylesheet" href="/trust.css"><script type="module" src="/trust.js"></script></head>
+<body>
+<header class="mast"><a class="logo" href="/"><img src="/logo.png" alt="" width="30" height="30"> AVAIRA<span> / TRUST NETWORK</span></a><nav><a href="https://github.com/ranaalyan1/avaira.xyz/tree/main/trust_network">Protocol</a><a href="/">Execution kernel ↗</a></nav></header>
+<main>
+<section class="hero"><div class="eyebrow"><span class="dot"></span> REFERENCE IMPLEMENTATION / 001</div>
+<div class="hero-title"><h1>Authority travels.<br><i>Evidence stays.</i></h1><aside>Between businesses, the model's confidence is irrelevant. Verify who delegated the action, its limits, and what the receiving business recorded.<br><a href="#proof">Inspect the proof ↓</a></aside></div>
+<div class="network" aria-label="Buyer issuer delegates to an agent that requests an order from a supplier. The supplier signs a receipt for independent verification."><div><span>01 / ISSUER</span><strong>Northstar</strong><small>Signs procurement limits</small></div><div class="edge">DELEGATES →</div><div><span>02 / AGENT</span><strong>Inventory</strong><small>Signs exact requests</small></div><div class="edge">REQUESTS →</div><div><span>03 / RECEIVER</span><strong>Forge</strong><small>Enforces &amp; signs receipts</small></div></div>
+</section>
+<section id="proof" class="proof"><div class="section-label">01 / THE EVIDENCE ROOM <span>DEMO · NO REAL PURCHASES</span></div><div class="intro"><h2>One mandate.<br>Three requests.</h2><p>Two independent company keys. One agent key. $100 delegated budget, $60 per order. A local merchant ledger records the first two $40 orders, refuses the third, and signs all three outcomes.</p></div>
+<div class="bench"><div class="queue"><p class="label">REQUEST TRACE</p><div id="requests" role="group" aria-label="Select a request"></div><div class="budget"><small>RECORDED SPEND / FIXTURE</small><strong id="spent">$80 / $100</strong><div class="meter"><span></span></div></div></div>
+<div class="receipt"><div class="receipt-head"><p class="label">INDEPENDENT VERIFICATION</p><span id="status" role="status">Loading…</span></div><div id="detail"></div><div class="actions"><button id="verify">Verify signatures</button><button id="tamper" class="secondary">Tamper with amount</button><button id="reset" class="secondary">Restore evidence</button><button id="download" class="secondary">Export bundle ↓</button></div><pre id="json" tabindex="0" aria-label="Signed JSON receipt"></pre><p class="note">Demo public keys are packaged with this synthetic fixture. For real verification, obtain trust anchors independently. A valid receipt proves what a signer attested, not external delivery or a global budget.</p></div></div></section>
+<section class="next"><div class="section-label">02 / ADOPT THE PROTOCOL</div><h2>Keep your agent.<br>Bring your own authority.</h2><p>Start with the local procurement workflow. Existing Avaira on-chain controls, gateway, and SDK remain available. This reference release does not execute payments or claim production deployment.</p><a href="https://github.com/ranaalyan1/avaira.xyz">Read the repository ↗</a></section>
+</main>
+<footer><span>AVAIRA / INDEPENDENT TRUST INFRASTRUCTURE</span><span>REFERENCE RELEASE · v0.1</span></footer>
+</body></html>

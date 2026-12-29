@@ -38,7 +38,7 @@ const ANON = { user: null, authReady: true, setUser: () => {}, logout: () => {} 
 
 /* route -> rendered page + the <title> the client would set via usePageTitle */
 const ROUTES = [
-  { route: "/", title: "AVAIRA — Nothing spends until the gate returns a permit", Element: Home },
+  { route: "/", title: "AVAIRA — Independent trust for autonomous AI", Element: Home },
   { route: "/execution", title: "Execution — five functions, nine refusals — AVAIRA", Element: ExecutionPage },
   { route: "/evidence", title: "Evidence — deployed, wired, verifiable — AVAIRA", Element: ImmersiveEvidence },
   { route: "/gate", title: "Gate mechanics — AVAIRA", Element: GatePage },

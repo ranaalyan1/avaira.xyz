@@ -161,6 +161,7 @@ export function ImmersiveNav() {
         AVaira<span>.</span>
       </Link>
       <div className="imm-nav-links">
+        <a href="/trust.html">Trust Network</a>
         {NAV_LINKS.map((l) => (
           <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => (isActive ? "imm-nav-on" : undefined)}>
             {l.label}

@@ -52,6 +52,8 @@ python -m venv .venv
 
 The demo has independently generated buyer, agent and merchant signing keys: $100 mandate, three $40 requests, $80 committed, $40 refused. The order book and receipt commit in one SQLite transaction. Tamper with exported evidence and the independent verifier rejects it. Demo keys and fixture are synthetic; no funds or external system are touched.
 
+A separate [outcome assurance experiment](trust_network/ASSURANCE.md) reconciles independent billing, order and receiving source observations. An authenticated direct-read baseline matches its decision quality; independent portable verification is the capability being tested.
+
 The remaining sections document **existing execution control modules** and their testnet lineage, not additional production Trust Network capabilities.
 
 ---

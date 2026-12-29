@@ -32,6 +32,10 @@ python -m trust_network verify bundle.json --trust trust.json
 ```
 The demo trust-store export is NOT an independently established trust relationship. In a pilot, never accept keys inside the party's evidence file.
 
+## Outcome reconciliation (research increment)
+
+[Independent evidence specification and experiment](ASSURANCE.md): verify three separately signed source snapshots against a fresh challenge and the original accepted order. Run the 315-case synthetic experiment with python -m trust_network.assurance_lab --repetitions 15. This is not live settlement or delivery.
+
 ## Reference HTTP adapter
 
 With an operator-owned config file (never commit it) containing `merchant`, `merchant_private_key` (32-byte Ed25519 seed as hex) and `issuers` (buyer name -> raw public key hex), run:

@@ -4,10 +4,11 @@
 
 # AVAIRA
 
-### Real-Time Accountability, Cognitive OS & On-Chain Execution Control for Autonomous AI Agents
+### Independent trust infrastructure for autonomous AI
 
-**x402 lets agents pay. ERC-8004 lets agents be identified.**  
-**Avaira makes them accountable in real time** — a credit bureau, mathematical safety kernel, and pre-execution circuit breaker enforced *before* agents act rather than audited after the damage.
+**Businesses need evidence across organizational boundaries, not another model-specific guardrail.**
+
+Avaira is building portable delegated authority and independently verifiable commercial receipts. The new Trust Network reference implementation is chainless and model-independent. Existing on-chain execution controls and SDKs remain available.
 
 [![Solidity](https://img.shields.io/badge/Solidity-%5E0.8.24-634FFF?style=for-the-badge&logo=solidity&logoColor=white)](contracts/src/core/)
 [![ERC-8004](https://img.shields.io/badge/Standard-ERC--8004-7C3AED?style=for-the-badge)](contracts/src/interfaces/IERC8004.sol)
@@ -33,6 +34,27 @@ proves the URL is serving the app.</sub>
 [**Control Center**](#-protocol-control-center--dashboard)
 
 </div>
+
+---
+
+## Trust Network / reference release 0.1
+
+Two companies can verify a signed mandate, an agent-signed request, and the receiving company's signed receipt without sharing model credentials. The reference adapter atomically creates local demonstration purchase orders and enforces a merchant-specific cumulative budget. It is **not a production payment network**.
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -r trust_network/requirements.txt pytest
+.venv/bin/python -m trust_network demo --output evidence.json
+.venv/bin/python -m pytest tests/test_trust_network.py -q
+```
+
+[Protocol, API, trust model, and pilot plan](trust_network/README.md) · Browser proof explorer: serve `frontend/public` with `python -m http.server 8404 --directory frontend/public`, then open `http://localhost:8404/trust.html`.
+
+The demo has independently generated buyer, agent and merchant signing keys: $100 mandate, three $40 requests, $80 committed, $40 refused. The order book and receipt commit in one SQLite transaction. Tamper with exported evidence and the independent verifier rejects it. Demo keys and fixture are synthetic; no funds or external system are touched.
+
+A separate [outcome assurance experiment](trust_network/ASSURANCE.md) reconciles independent billing, order and receiving source observations. An authenticated direct-read baseline matches its decision quality; independent portable verification is the capability being tested.
+
+The remaining sections document **existing execution control modules** and their testnet lineage, not additional production Trust Network capabilities.
 
 ---
 

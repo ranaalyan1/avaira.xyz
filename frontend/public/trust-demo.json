@@ -1,0 +1,170 @@
+{
+  "warning": "Synthetic demonstration keys and local orders only; not real commerce.",
+  "issuers": {
+    "northstar-buyer": "112d3db514e5f6c2e1463639cfadeb1d49fb4ae99a20a043c419baf9d66b0202"
+  },
+  "merchants": {
+    "forge-supplier": "9d62216cd30ae60ce68b4012e71bf240592db8495d160eb1de738314d92b20b1"
+  },
+  "bundles": [
+    {
+      "mandate": {
+        "payload": {
+          "v": "avaira-trust/1",
+          "kind": "mandate",
+          "id": "procurement-001",
+          "issuer": "northstar-buyer",
+          "agent": "inventory-agent",
+          "agent_key": "106c8405a7eed742c3f3abaa7c94db2faed1a25abd08c2c49551fb285a4fc912",
+          "audience": "forge-supplier",
+          "scope": "purchase:cartridge",
+          "currency": "USD",
+          "max_total": 10000,
+          "max_order": 6000,
+          "not_before": 1798538340,
+          "expires": 1798542000
+        },
+        "signature": "314069d42a502362bf6d33dcfb4e0fecb6b1cd8b5f6ae41ca07e12ff900bd4e845776ff9c62b5ef6469cc44f5eaf2f2d80aa58a746093107353e4c20a3d0d009"
+      },
+      "request": {
+        "payload": {
+          "v": "avaira-trust/1",
+          "kind": "request",
+          "id": "purchase-1",
+          "mandate": "e61b126228dd44e099d285290a57a6b9e61def16807d261e461e994441d34946",
+          "agent": "inventory-agent",
+          "audience": "forge-supplier",
+          "scope": "purchase:cartridge",
+          "currency": "USD",
+          "amount": 4000,
+          "issued_at": 1798538400
+        },
+        "signature": "e37c31741b2f5871dcd964ed99edcbf42016b5c8675f0c66456116662dca50eadca56f44717f03444c3766d66edb0f6c90ab9f8485d42a529a33210202680d06"
+      },
+      "receipt": {
+        "payload": {
+          "v": "avaira-trust/1",
+          "kind": "receipt",
+          "issuer": "forge-supplier",
+          "mandate": "e61b126228dd44e099d285290a57a6b9e61def16807d261e461e994441d34946",
+          "request": "9b76b2e66c2b12fc66fd94fa16b526db936d72a839159e0eb2a2ac4ecce6215b",
+          "request_id": "purchase-1",
+          "decision": "accepted",
+          "reason": "OK",
+          "amount": 4000,
+          "currency": "USD",
+          "total": 4000,
+          "at": 1798538400,
+          "order_id": "order-9b76b2e66c2b12fc66fd94fa16b526db936d72a839159e0eb2a2ac4ecce6215b"
+        },
+        "signature": "564caef539955e586e42986bf345ac9fd92e6d1721a66b8940fcf6a947c85830087d2c84c454f0b8d6d69e06c24f770b04ee5afb578ed9ccb60ecc7d9cd1500c"
+      }
+    },
+    {
+      "mandate": {
+        "payload": {
+          "v": "avaira-trust/1",
+          "kind": "mandate",
+          "id": "procurement-001",
+          "issuer": "northstar-buyer",
+          "agent": "inventory-agent",
+          "agent_key": "106c8405a7eed742c3f3abaa7c94db2faed1a25abd08c2c49551fb285a4fc912",
+          "audience": "forge-supplier",
+          "scope": "purchase:cartridge",
+          "currency": "USD",
+          "max_total": 10000,
+          "max_order": 6000,
+          "not_before": 1798538340,
+          "expires": 1798542000
+        },
+        "signature": "314069d42a502362bf6d33dcfb4e0fecb6b1cd8b5f6ae41ca07e12ff900bd4e845776ff9c62b5ef6469cc44f5eaf2f2d80aa58a746093107353e4c20a3d0d009"
+      },
+      "request": {
+        "payload": {
+          "v": "avaira-trust/1",
+          "kind": "request",
+          "id": "purchase-2",
+          "mandate": "e61b126228dd44e099d285290a57a6b9e61def16807d261e461e994441d34946",
+          "agent": "inventory-agent",
+          "audience": "forge-supplier",
+          "scope": "purchase:cartridge",
+          "currency": "USD",
+          "amount": 4000,
+          "issued_at": 1798538400
+        },
+        "signature": "10d60578fb74a42923619bbfe1e468cf987f369cbcf81bf7018e4d021f7c1f9867fa51f1e60d7f1d3464d6fa8a0ebd2b89533ca8b62eb8e91f166b47093ecf0f"
+      },
+      "receipt": {
+        "payload": {
+          "v": "avaira-trust/1",
+          "kind": "receipt",
+          "issuer": "forge-supplier",
+          "mandate": "e61b126228dd44e099d285290a57a6b9e61def16807d261e461e994441d34946",
+          "request": "6bb09117f3141403439519d8b2edc7e7d2eaaabea8472c2c7580687ba8813791",
+          "request_id": "purchase-2",
+          "decision": "accepted",
+          "reason": "OK",
+          "amount": 4000,
+          "currency": "USD",
+          "total": 8000,
+          "at": 1798538400,
+          "order_id": "order-6bb09117f3141403439519d8b2edc7e7d2eaaabea8472c2c7580687ba8813791"
+        },
+        "signature": "5472bcafbe6cbb4361f63f633f0c1f36a1bda6a80a3a1b917acf936ff178900a59c2228c01eb1a7afcffca48706700771efa821c88c697cbfe91b461f01be30f"
+      }
+    },
+    {
+      "mandate": {
+        "payload": {
+          "v": "avaira-trust/1",
+          "kind": "mandate",
+          "id": "procurement-001",
+          "issuer": "northstar-buyer",
+          "agent": "inventory-agent",
+          "agent_key": "106c8405a7eed742c3f3abaa7c94db2faed1a25abd08c2c49551fb285a4fc912",
+          "audience": "forge-supplier",
+          "scope": "purchase:cartridge",
+          "currency": "USD",
+          "max_total": 10000,
+          "max_order": 6000,
+          "not_before": 1798538340,
+          "expires": 1798542000
+        },
+        "signature": "314069d42a502362bf6d33dcfb4e0fecb6b1cd8b5f6ae41ca07e12ff900bd4e845776ff9c62b5ef6469cc44f5eaf2f2d80aa58a746093107353e4c20a3d0d009"
+      },
+      "request": {
+        "payload": {
+          "v": "avaira-trust/1",
+          "kind": "request",
+          "id": "purchase-3",
+          "mandate": "e61b126228dd44e099d285290a57a6b9e61def16807d261e461e994441d34946",
+          "agent": "inventory-agent",
+          "audience": "forge-supplier",
+          "scope": "purchase:cartridge",
+          "currency": "USD",
+          "amount": 4000,
+          "issued_at": 1798538400
+        },
+        "signature": "9e21afb5ebe22c919aee281c15e748e5cfb2e40855ab167006a7abcb34b8deb8c4fd55d9f8737301cfec23ccb3fd4c042d75f00fd5e242bfacb4e9f8b05f7d00"
+      },
+      "receipt": {
+        "payload": {
+          "v": "avaira-trust/1",
+          "kind": "receipt",
+          "issuer": "forge-supplier",
+          "mandate": "e61b126228dd44e099d285290a57a6b9e61def16807d261e461e994441d34946",
+          "request": "b79e98ad9cbb1265042caeee1a722f16fc57d64d4a04c173ad3f1556706d73c5",
+          "request_id": "purchase-3",
+          "decision": "refused",
+          "reason": "BUDGET_EXHAUSTED",
+          "amount": 4000,
+          "currency": "USD",
+          "total": 8000,
+          "at": 1798538400,
+          "order_id": "none"
+        },
+        "signature": "52acb19e486f88ae5090bb1c44f28e33eeeed3fa1121745bd8137001bf3f1fde85bb0b675d1a1a718fb85af3a3edda0f2a7e1030e3d9aa4e9f5d12b2dfc2e107"
+      }
+    }
+  ]
+}

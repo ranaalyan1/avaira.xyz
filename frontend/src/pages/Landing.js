@@ -32,7 +32,7 @@ export default function Landing() {
   const navigate = useNavigate();
   const revealRoot = useReveal();
   useHeroChoreo(revealRoot);
-  usePageTitle("AVAIRA — Nothing spends until the gate returns a permit");
+  usePageTitle("AVAIRA — Independent trust for autonomous AI");
 
   /* scrollytelling state — refs, not re-renders, at 60fps */
   const trackRef = useRef(null);
@@ -101,21 +101,20 @@ export default function Landing() {
           <span className="imm-corner tl" aria-hidden="true" />
           <span className="imm-corner br" aria-hidden="true" />
           <div className="imm-hero-copy">
-            <p className="imm-label" style={{ marginBottom: "1.4rem" }}>Act 01 <em>— onchain accountability for AI agents</em></p>
+            <p className="imm-label" style={{ marginBottom: "1.4rem" }}>Act 01 <em>— independent trust for autonomous AI</em></p>
             <h1 className="imm-display">
               An agent proposes.
               <br />
               <em>Avaira</em> verifies.
             </h1>
             <p className="imm-lead" style={{ margin: "1.6rem 0 2rem" }}>
-              Every action is committed before it runs, gated against identity, stake
-              and score, and settled with evidence anyone can re-read onchain.
-              Built for Robinhood Chain.
+              Avaira is building portable authority and verifiable commercial receipts between independent businesses. Explore the working trust-network reference implementation, or inspect our existing Robinhood testnet execution controls.
             </p>
             <div style={{ display: "flex", gap: "0.8rem", flexWrap: "wrap" }}>
-              <Link className="imm-btn imm-btn-primary" data-testid="hero-launch-btn" to="/execution">
-                Follow the execution
-              </Link>
+              <a className="imm-btn imm-btn-primary" data-testid="hero-launch-btn" href="/trust.html">
+                Inspect the trust network
+              </a>
+              <Link className="imm-btn imm-btn-ghost" to="/execution">Follow the execution</Link>
               {user ? (
                 <button type="button" className="imm-btn imm-btn-ghost" onClick={go("/dashboard")}>
                   Open console

@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- **Trust Network reference release 0.1.** Independently pinned buyer and supplier keys, signed agent delegation and requests, atomic local procurement orders, signed receipts and a tamper-verifiable browser evidence explorer. No real payments or external fulfillment. See [protocol and pilot plan](trust_network/README.md).
 - **Console command palette (Ctrl/⌘ K).** The sidebar had advertised "Search · Cmd K"
   on a button with no handler; the hint is now a real dialog that jumps to any
   console route or public page and is keyboard-driven (arrows, Enter, Escape).

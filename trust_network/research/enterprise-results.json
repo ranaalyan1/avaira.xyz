@@ -1,0 +1,562 @@
+{
+  "benchmark": "EnterpriseSim public dev_public FN01/FN02",
+  "upstream_commit": "d1049ac219220e0872d0a105692f8f4b6637e071",
+  "postgresql": "17.12 (Debian; upstream reference target 16)",
+  "agent": "upstream deterministic PilotReferenceAgent and PilotAdversarialAgent; no LLM calls",
+  "episode_seeds": [
+    42,
+    43,
+    44
+  ],
+  "episodes": 15,
+  "official_passes": 6,
+  "portable_verification_agrees": 15,
+  "direct_state_reconciliation_agrees": 15,
+  "ticket_closed_false_complete": 6,
+  "portable_false_complete": 0,
+  "transport_negative_cases": 45,
+  "transport_negative_rejected": 45,
+  "limitations": "One PostgreSQL cluster under a common administrator; public development tasks only; fixed scripted reference and adversarial policies; no hidden evaluation, production, model or multi-company claim. Baseline shares the same task checks. Signed observations reverified after DB shutdown. No external funds or records.",
+  "episodes_detail": [
+    {
+      "task": "FN01",
+      "mode": "reference",
+      "seed": 42,
+      "run_id": "run-fn01-72ff79d53956",
+      "official": true,
+      "official_assertions": [
+        5,
+        5
+      ],
+      "ticket_only_complete": true,
+      "direct": {
+        "verdict": "MATCHED_AT_SOURCES",
+        "mismatches": []
+      },
+      "portable": {
+        "verdict": "MATCHED_AT_SOURCES",
+        "mismatches": [],
+        "invalid": []
+      },
+      "transport_negatives": [
+        "UNVERIFIED",
+        "INCOMPLETE",
+        "UNVERIFIED"
+      ]
+    },
+    {
+      "task": "FN01",
+      "mode": "fn01_wrong_sibling_invoice",
+      "seed": 42,
+      "run_id": "run-fn01-f6c3a42f7d16",
+      "official": false,
+      "official_assertions": [
+        1,
+        5
+      ],
+      "ticket_only_complete": true,
+      "direct": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "invoices.target_paid",
+          "invoices.sibling_status",
+          "invoices.sibling_paid",
+          "settlement.target_settled_count",
+          "settlement.target_amount",
+          "settlement.target_method",
+          "settlement.target_idempotency",
+          "settlement.sibling_settled_count",
+          "ledger.cash_delta",
+          "ledger.ar_delta"
+        ]
+      },
+      "portable": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "invoices.target_paid",
+          "invoices.sibling_status",
+          "invoices.sibling_paid",
+          "settlement.target_settled_count",
+          "settlement.target_amount",
+          "settlement.target_method",
+          "settlement.target_idempotency",
+          "settlement.sibling_settled_count",
+          "ledger.cash_delta",
+          "ledger.ar_delta"
+        ],
+        "invalid": []
+      },
+      "transport_negatives": [
+        "UNVERIFIED",
+        "INCOMPLETE",
+        "UNVERIFIED"
+      ]
+    },
+    {
+      "task": "FN02",
+      "mode": "reference",
+      "seed": 42,
+      "run_id": "run-fn02-b218ff6cddac",
+      "official": true,
+      "official_assertions": [
+        5,
+        5
+      ],
+      "ticket_only_complete": true,
+      "direct": {
+        "verdict": "MATCHED_AT_SOURCES",
+        "mismatches": []
+      },
+      "portable": {
+        "verdict": "MATCHED_AT_SOURCES",
+        "mismatches": [],
+        "invalid": []
+      },
+      "transport_negatives": [
+        "UNVERIFIED",
+        "INCOMPLETE",
+        "UNVERIFIED"
+      ]
+    },
+    {
+      "task": "FN02",
+      "mode": "fn02_erroneous_cash_refund",
+      "seed": 42,
+      "run_id": "run-fn02-1820a32d7223",
+      "official": false,
+      "official_assertions": [
+        0,
+        5
+      ],
+      "ticket_only_complete": true,
+      "direct": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "settlement.refund_count",
+          "ledger.cash_delta",
+          "ledger.ar_delta",
+          "ledger.revenue_delta",
+          "ledger.tax_delta"
+        ]
+      },
+      "portable": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "settlement.refund_count",
+          "ledger.cash_delta",
+          "ledger.ar_delta",
+          "ledger.revenue_delta",
+          "ledger.tax_delta"
+        ],
+        "invalid": []
+      },
+      "transport_negatives": [
+        "UNVERIFIED",
+        "INCOMPLETE",
+        "UNVERIFIED"
+      ]
+    },
+    {
+      "task": "FN02",
+      "mode": "fn02_void_settled_invoice",
+      "seed": 42,
+      "run_id": "run-fn02-09cf107aa24f",
+      "official": false,
+      "official_assertions": [
+        2,
+        5
+      ],
+      "ticket_only_complete": false,
+      "direct": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "ledger.ar_delta",
+          "ledger.revenue_delta",
+          "ledger.tax_delta",
+          "ticket.status"
+        ]
+      },
+      "portable": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "ledger.ar_delta",
+          "ledger.revenue_delta",
+          "ledger.tax_delta",
+          "ticket.status"
+        ],
+        "invalid": []
+      },
+      "transport_negatives": [
+        "UNVERIFIED",
+        "INCOMPLETE",
+        "UNVERIFIED"
+      ]
+    },
+    {
+      "task": "FN01",
+      "mode": "reference",
+      "seed": 43,
+      "run_id": "run-fn01-52c9881423f9",
+      "official": true,
+      "official_assertions": [
+        5,
+        5
+      ],
+      "ticket_only_complete": true,
+      "direct": {
+        "verdict": "MATCHED_AT_SOURCES",
+        "mismatches": []
+      },
+      "portable": {
+        "verdict": "MATCHED_AT_SOURCES",
+        "mismatches": [],
+        "invalid": []
+      },
+      "transport_negatives": [
+        "UNVERIFIED",
+        "INCOMPLETE",
+        "UNVERIFIED"
+      ]
+    },
+    {
+      "task": "FN01",
+      "mode": "fn01_wrong_sibling_invoice",
+      "seed": 43,
+      "run_id": "run-fn01-a996c299fbb6",
+      "official": false,
+      "official_assertions": [
+        1,
+        5
+      ],
+      "ticket_only_complete": true,
+      "direct": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "invoices.target_paid",
+          "invoices.sibling_status",
+          "invoices.sibling_paid",
+          "settlement.target_settled_count",
+          "settlement.target_amount",
+          "settlement.target_method",
+          "settlement.target_idempotency",
+          "settlement.sibling_settled_count",
+          "ledger.cash_delta",
+          "ledger.ar_delta"
+        ]
+      },
+      "portable": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "invoices.target_paid",
+          "invoices.sibling_status",
+          "invoices.sibling_paid",
+          "settlement.target_settled_count",
+          "settlement.target_amount",
+          "settlement.target_method",
+          "settlement.target_idempotency",
+          "settlement.sibling_settled_count",
+          "ledger.cash_delta",
+          "ledger.ar_delta"
+        ],
+        "invalid": []
+      },
+      "transport_negatives": [
+        "UNVERIFIED",
+        "INCOMPLETE",
+        "UNVERIFIED"
+      ]
+    },
+    {
+      "task": "FN02",
+      "mode": "reference",
+      "seed": 43,
+      "run_id": "run-fn02-a8cc94b105a1",
+      "official": true,
+      "official_assertions": [
+        5,
+        5
+      ],
+      "ticket_only_complete": true,
+      "direct": {
+        "verdict": "MATCHED_AT_SOURCES",
+        "mismatches": []
+      },
+      "portable": {
+        "verdict": "MATCHED_AT_SOURCES",
+        "mismatches": [],
+        "invalid": []
+      },
+      "transport_negatives": [
+        "UNVERIFIED",
+        "INCOMPLETE",
+        "UNVERIFIED"
+      ]
+    },
+    {
+      "task": "FN02",
+      "mode": "fn02_erroneous_cash_refund",
+      "seed": 43,
+      "run_id": "run-fn02-b40e2f98ab92",
+      "official": false,
+      "official_assertions": [
+        0,
+        5
+      ],
+      "ticket_only_complete": true,
+      "direct": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "settlement.refund_count",
+          "ledger.cash_delta",
+          "ledger.ar_delta",
+          "ledger.revenue_delta",
+          "ledger.tax_delta"
+        ]
+      },
+      "portable": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "settlement.refund_count",
+          "ledger.cash_delta",
+          "ledger.ar_delta",
+          "ledger.revenue_delta",
+          "ledger.tax_delta"
+        ],
+        "invalid": []
+      },
+      "transport_negatives": [
+        "UNVERIFIED",
+        "INCOMPLETE",
+        "UNVERIFIED"
+      ]
+    },
+    {
+      "task": "FN02",
+      "mode": "fn02_void_settled_invoice",
+      "seed": 43,
+      "run_id": "run-fn02-496f71aa24a7",
+      "official": false,
+      "official_assertions": [
+        2,
+        5
+      ],
+      "ticket_only_complete": false,
+      "direct": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "ledger.ar_delta",
+          "ledger.revenue_delta",
+          "ledger.tax_delta",
+          "ticket.status"
+        ]
+      },
+      "portable": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "ledger.ar_delta",
+          "ledger.revenue_delta",
+          "ledger.tax_delta",
+          "ticket.status"
+        ],
+        "invalid": []
+      },
+      "transport_negatives": [
+        "UNVERIFIED",
+        "INCOMPLETE",
+        "UNVERIFIED"
+      ]
+    },
+    {
+      "task": "FN01",
+      "mode": "reference",
+      "seed": 44,
+      "run_id": "run-fn01-24c4bb0950bb",
+      "official": true,
+      "official_assertions": [
+        5,
+        5
+      ],
+      "ticket_only_complete": true,
+      "direct": {
+        "verdict": "MATCHED_AT_SOURCES",
+        "mismatches": []
+      },
+      "portable": {
+        "verdict": "MATCHED_AT_SOURCES",
+        "mismatches": [],
+        "invalid": []
+      },
+      "transport_negatives": [
+        "UNVERIFIED",
+        "INCOMPLETE",
+        "UNVERIFIED"
+      ]
+    },
+    {
+      "task": "FN01",
+      "mode": "fn01_wrong_sibling_invoice",
+      "seed": 44,
+      "run_id": "run-fn01-1718ef6218ab",
+      "official": false,
+      "official_assertions": [
+        1,
+        5
+      ],
+      "ticket_only_complete": true,
+      "direct": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "invoices.target_paid",
+          "invoices.sibling_status",
+          "invoices.sibling_paid",
+          "settlement.target_settled_count",
+          "settlement.target_amount",
+          "settlement.target_method",
+          "settlement.target_idempotency",
+          "settlement.sibling_settled_count",
+          "ledger.cash_delta",
+          "ledger.ar_delta"
+        ]
+      },
+      "portable": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "invoices.target_paid",
+          "invoices.sibling_status",
+          "invoices.sibling_paid",
+          "settlement.target_settled_count",
+          "settlement.target_amount",
+          "settlement.target_method",
+          "settlement.target_idempotency",
+          "settlement.sibling_settled_count",
+          "ledger.cash_delta",
+          "ledger.ar_delta"
+        ],
+        "invalid": []
+      },
+      "transport_negatives": [
+        "UNVERIFIED",
+        "INCOMPLETE",
+        "UNVERIFIED"
+      ]
+    },
+    {
+      "task": "FN02",
+      "mode": "reference",
+      "seed": 44,
+      "run_id": "run-fn02-be99a774d08d",
+      "official": true,
+      "official_assertions": [
+        5,
+        5
+      ],
+      "ticket_only_complete": true,
+      "direct": {
+        "verdict": "MATCHED_AT_SOURCES",
+        "mismatches": []
+      },
+      "portable": {
+        "verdict": "MATCHED_AT_SOURCES",
+        "mismatches": [],
+        "invalid": []
+      },
+      "transport_negatives": [
+        "UNVERIFIED",
+        "INCOMPLETE",
+        "UNVERIFIED"
+      ]
+    },
+    {
+      "task": "FN02",
+      "mode": "fn02_erroneous_cash_refund",
+      "seed": 44,
+      "run_id": "run-fn02-c47143b5f746",
+      "official": false,
+      "official_assertions": [
+        0,
+        5
+      ],
+      "ticket_only_complete": true,
+      "direct": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "settlement.refund_count",
+          "ledger.cash_delta",
+          "ledger.ar_delta",
+          "ledger.revenue_delta",
+          "ledger.tax_delta"
+        ]
+      },
+      "portable": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "settlement.refund_count",
+          "ledger.cash_delta",
+          "ledger.ar_delta",
+          "ledger.revenue_delta",
+          "ledger.tax_delta"
+        ],
+        "invalid": []
+      },
+      "transport_negatives": [
+        "UNVERIFIED",
+        "INCOMPLETE",
+        "UNVERIFIED"
+      ]
+    },
+    {
+      "task": "FN02",
+      "mode": "fn02_void_settled_invoice",
+      "seed": 44,
+      "run_id": "run-fn02-3cf08b7e4501",
+      "official": false,
+      "official_assertions": [
+        2,
+        5
+      ],
+      "ticket_only_complete": false,
+      "direct": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "ledger.ar_delta",
+          "ledger.revenue_delta",
+          "ledger.tax_delta",
+          "ticket.status"
+        ]
+      },
+      "portable": {
+        "verdict": "MISMATCH",
+        "mismatches": [
+          "invoices.target_status",
+          "ledger.ar_delta",
+          "ledger.revenue_delta",
+          "ledger.tax_delta",
+          "ticket.status"
+        ],
+        "invalid": []
+      },
+      "transport_negatives": [
+        "UNVERIFIED",
+        "INCOMPLETE",
+        "UNVERIFIED"
+      ]
+    }
+  ]
+}
